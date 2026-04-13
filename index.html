@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Prompt Builder — Discover Your AI Profile</title>
+<meta name="description" content="Build your personalised AI master prompt through guided questions. Create a comprehensive profile so AI understands who you are as a person and a professional.">
+<style>
+  :root {
+    /* Gavin's Personal Brand — not corporate Inform, this is the polymath identity */
+    --brand-deep: #0C2E38;
+    --brand-mid: #1A4F5E;
+    --brand-accent: #D67D24;
+    --brand-accent-hover: #E08C33;
+    --brand-warm: #B43C62;
+    --brand-tint: #E8F1F3;
+    --brand-tint-warm: #FFF6EE;
+
+    --white: #FFFFFF;
+    --off-white: #F7F8F9;
+    --text: #1a1a1a;
+    --text-mid: #444;
+    --text-light: #666;
+    --border: #D0D7DA;
+    --border-light: #E4E9EB;
+    --success: #2E7D32;
+    --success-light: #E8F5E9;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(12,46,56,0.07);
+    --shadow-lg: 0 4px 24px rgba(12,46,56,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-mid) 60%, #1E6070 100%);
+    color: white;
+    padding: 36px 32px 30px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--brand-accent), var(--brand-warm), var(--brand-accent));
+  }
+  .header h1 { font-size: 1.9em; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.5px; }
+  .header p { opacity: 0.88; font-size: 0.92em; max-width: 600px; margin: 0 auto 10px; }
+  .header .tagline {
+    display: inline-block;
+    font-size: 0.78em;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin-top: 4px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    background: white;
+    padding: 14px 32px;
+    border-bottom: 1px solid var(--border-light);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .progress-bar-bg { background: #E8EDEF; border-radius: 20px; height: 8px; overflow: hidden; }
+  .progress-bar-fill {
+    background: linear-gradient(90deg, var(--brand-deep), var(--brand-accent));
+    height: 100%; border-radius: 20px; transition: width 0.4s ease;
+  }
+  .progress-info {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 6px; font-size: 0.8em; color: var(--text-light);
+  }
+  .step-dots { display: flex; gap: 4px; flex-wrap: wrap; }
+  .step-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #D0D7DA;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .step-dot.active { background: var(--brand-accent); transform: scale(1.35); }
+  .step-dot.done { background: var(--success); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 820px; margin: 0 auto; padding: 24px 16px 100px; }
+
+  .step { display: none; animation: fadeIn 0.3s ease; }
+  .step.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 28px 30px;
+    margin-bottom: 20px; border: 1px solid var(--border-light);
+  }
+  .card h2 { color: var(--brand-deep); font-size: 1.28em; margin-bottom: 3px; }
+  .card .subtitle { color: var(--text-light); font-size: 0.86em; margin-bottom: 16px; }
+
+  .insight-box {
+    background: var(--brand-tint);
+    border-left: 4px solid var(--brand-accent);
+    padding: 12px 16px; border-radius: 0 6px 6px 0;
+    margin-bottom: 18px; font-size: 0.84em;
+    color: var(--brand-deep); line-height: 1.55;
+  }
+  .insight-box strong { display: block; margin-bottom: 2px; }
+
+  .warm-box {
+    background: var(--brand-tint-warm);
+    border-left: 4px solid var(--brand-accent);
+    padding: 14px 16px; border-radius: 0 6px 6px 0;
+    margin-bottom: 18px; font-size: 0.85em;
+    color: var(--text); line-height: 1.55;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-weight: 600; font-size: 0.88em; margin-bottom: 4px; color: var(--brand-deep); }
+  .field .hint { font-size: 0.78em; color: var(--text-light); margin-bottom: 5px; font-style: italic; }
+
+  input[type="text"], input[type="email"], input[type="url"], input[type="number"], textarea, select {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: 7px; font-size: 0.9em; font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s; background: white;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--brand-accent);
+    box-shadow: 0 0 0 3px rgba(214,125,36,0.12);
+  }
+  textarea { resize: vertical; min-height: 76px; }
+
+  .checkbox-group, .radio-group { display: flex; flex-wrap: wrap; gap: 7px; }
+  .checkbox-group label, .radio-group label {
+    display: flex; align-items: center; gap: 6px; padding: 7px 14px;
+    border: 1.5px solid var(--border); border-radius: 20px;
+    cursor: pointer; font-size: 0.83em; font-weight: 400;
+    transition: all 0.2s; background: white; line-height: 1.3;
+  }
+  .checkbox-group label:hover, .radio-group label:hover {
+    border-color: var(--brand-accent); background: var(--brand-tint-warm);
+  }
+  .checkbox-group label:has(input:checked), .radio-group label:has(input:checked) {
+    border-color: var(--brand-deep); background: var(--brand-tint); font-weight: 500;
+  }
+  .checkbox-group input, .radio-group input { accent-color: var(--brand-deep); flex-shrink: 0; }
+
+  /* Stacked radio (for long options) */
+  .radio-stacked { flex-direction: column; }
+  .radio-stacked label { padding: 12px 16px; align-items: flex-start; border-radius: 8px; }
+  .radio-stacked label input { margin-top: 3px; }
+  .radio-stacked .opt-desc { font-weight: 400; font-size: 0.85em; color: var(--text-light); display: block; margin-top: 3px; }
+
+  /* Section divider within a card */
+  .section-break {
+    margin-top: 24px; padding-top: 20px;
+    border-top: 2px solid var(--brand-tint);
+  }
+  .section-break h3 { color: var(--brand-deep); font-size: 1.05em; margin-bottom: 3px; }
+  .section-break .section-desc { color: var(--text-light); font-size: 0.85em; margin-bottom: 14px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 11px 28px; border-radius: 7px; border: none;
+    font-size: 0.9em; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--brand-deep); color: white; }
+  .btn-primary:hover { background: var(--brand-mid); }
+  .btn-accent { background: var(--brand-accent); color: white; }
+  .btn-accent:hover { background: var(--brand-accent-hover); }
+  .btn-outline { background: white; color: var(--brand-deep); border: 1.5px solid var(--brand-deep); }
+  .btn-outline:hover { background: var(--brand-tint); }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #256B27; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── WORKFLOW BOXES ── */
+  .workflow-steps { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+  .workflow-step {
+    flex: 1; min-width: 180px; background: var(--off-white);
+    border: 1.5px solid var(--border-light); border-radius: 8px;
+    padding: 14px; text-align: center;
+  }
+  .workflow-step .step-num {
+    display: inline-block; width: 26px; height: 26px; line-height: 26px;
+    border-radius: 50%; background: var(--brand-deep); color: white;
+    font-size: 0.75em; font-weight: 700; margin-bottom: 5px;
+  }
+  .workflow-step h4 { font-size: 0.85em; color: var(--brand-deep); margin-bottom: 3px; }
+  .workflow-step p { font-size: 0.75em; color: var(--text-light); }
+  .workflow-step.done-step { border-color: var(--success); background: var(--success-light); }
+  .workflow-step.active-step { border-color: var(--brand-accent); background: var(--brand-tint-warm); }
+
+  /* ── EXPORT PANEL ── */
+  .export-panel { text-align: center; }
+  .preview-box {
+    background: #1B1B1F; color: #D4D4D8;
+    font-family: 'Consolas', 'Courier New', monospace; font-size: 0.78em;
+    text-align: left; padding: 20px; border-radius: 8px;
+    max-height: 400px; overflow-y: auto; white-space: pre-wrap;
+    word-wrap: break-word; line-height: 1.5; margin: 16px 0;
+  }
+  .action-cards { display: flex; gap: 14px; flex-wrap: wrap; margin: 20px 0; }
+  .action-card {
+    flex: 1; min-width: 260px; border: 2px solid var(--border);
+    border-radius: var(--radius); padding: 20px; text-align: left;
+    background: white; transition: border-color 0.2s;
+  }
+  .action-card:hover { border-color: var(--brand-accent); }
+  .action-card .action-num {
+    display: inline-block; width: 28px; height: 28px; line-height: 28px;
+    border-radius: 50%; background: var(--brand-accent); color: white;
+    font-size: 0.8em; font-weight: 700; text-align: center; margin-bottom: 8px;
+  }
+  .action-card h4 { color: var(--brand-deep); font-size: 0.95em; margin-bottom: 5px; }
+  .action-card p { font-size: 0.82em; color: var(--text-light); margin-bottom: 12px; line-height: 1.5; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white; border-top: 1px solid var(--border-light);
+    padding: 12px 24px; z-index: 100;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+  }
+  .bottom-nav-inner {
+    max-width: 820px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .card { padding: 18px 16px; }
+    .header { padding: 24px 16px 20px; }
+    .header h1 { font-size: 1.5em; }
+    .checkbox-group, .radio-group { flex-direction: column; }
+    .bottom-nav-inner { flex-direction: column; gap: 8px; }
+    .btn { width: 100%; justify-content: center; }
+    .workflow-steps { flex-direction: column; }
+    .action-cards { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Master Prompt Builder</h1>
+  <p>Answer guided questions about who you are and how you think. Your answers get transformed into a rich, personalised AI master prompt.</p>
+  <span class="tagline">Be Brave · Build Things · See What Others Miss</span>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+  <div class="progress-info">
+    <span id="stepLabel">Step 1 of 16</span>
+    <div class="step-dots" id="stepDots"></div>
+    <span id="pctLabel">0%</span>
+  </div>
+</div>
+
+<div class="container" id="app">
+
+  <!-- ═══ STEP 1: Welcome ═══ -->
+  <div class="step active" data-step="1">
+    <div class="card">
+      <h2>How This Works</h2>
+      <p class="subtitle">Three simple stages to your personalised AI master prompt.</p>
+
+      <div class="workflow-steps">
+        <div class="workflow-step active-step">
+          <div class="step-num">1</div>
+          <h4>Answer Questions</h4>
+          <p>15 guided sections. Takes 20-30 minutes. Be honest, not aspirational.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">2</div>
+          <h4>Download Two Files</h4>
+          <p>Your raw answers + a generator prompt. Both download automatically.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">3</div>
+          <h4>Upload to AI</h4>
+          <p>Upload both files into Claude or ChatGPT. AI builds your full master prompt.</p>
+        </div>
+      </div>
+
+      <div class="insight-box">
+        <strong>Why two stages?</strong>
+        A great master prompt needs depth — rich descriptions, nuanced context, worked examples of how AI should talk to you. A form captures the raw material. AI transforms it into something powerful. This tool does the first part brilliantly so the AI can do the second.
+      </div>
+
+      <div class="field">
+        <label>Your Full Name</label>
+        <input type="text" id="Q_NAME" placeholder="e.g. Jamie Smith">
+      </div>
+      <div class="field">
+        <label>Professional Qualifications (Optional)</label>
+        <div class="hint">e.g. FRICS, CIOB, BEng, PhD — leave blank if none</div>
+        <input type="text" id="Q_QUALS" placeholder="e.g. BSc (Hons) MRICS">
+      </div>
+      <div class="field">
+        <label>Location</label>
+        <input type="text" id="Q_LOCATION" placeholder="e.g. Sheffield, UK">
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="Q_EMAIL" placeholder="e.g. jamie@example.com">
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 2: Who You Are ═══ -->
+  <div class="step" data-step="2">
+    <div class="card">
+      <h2>Who You Are</h2>
+      <p class="subtitle">What drives you, what you're good at, and what matters most in your life.</p>
+      <div class="insight-box">This becomes the foundation of your master prompt. It tells AI about your character and values — so it works as a thinking partner, not just a task executor.</div>
+
+      <div class="field">
+        <label>What stage of life and career best describes you right now?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q1" value="Early career — building skills and credibility"><span>Early career</span></label>
+          <label><input type="radio" name="Q1" value="Growing — developing expertise and responsibility"><span>Growing</span></label>
+          <label><input type="radio" name="Q1" value="Established — experienced and confident in my field"><span>Established</span></label>
+          <label><input type="radio" name="Q1" value="Seasoned — deep experience, thinking about legacy and scale"><span>Seasoned</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>When people ask what makes you good at your job, which resonate? (Select all)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q3" value="Builder — I create things: businesses, projects, solutions"><span>I build things</span></label>
+          <label><input type="checkbox" name="Q3" value="Thinker — I analyse deeply and spot patterns others miss"><span>I think deeply & spot patterns</span></label>
+          <label><input type="checkbox" name="Q3" value="Leader — I guide teams and set direction"><span>I lead people</span></label>
+          <label><input type="checkbox" name="Q3" value="Expert — I have genuine deep expertise in my craft"><span>I know my craft deeply</span></label>
+          <label><input type="checkbox" name="Q3" value="Connector — I bring people and ideas together"><span>I connect people & ideas</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What gets you out of bed in the morning? What really drives you?</label>
+        <textarea id="Q4" rows="3" placeholder="e.g. Making a tangible difference through projects that matter. Building something I can be proud of. Solving problems others miss. Providing security for my family while doing meaningful work."></textarea>
+      </div>
+
+      <div class="field">
+        <label>How does family or personal life factor into your work decisions?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q5" value="Family first — everything I do serves their stability and my presence"><span>Family first</span></label>
+          <label><input type="radio" name="Q5" value="Balanced — both matter, I try to keep them in harmony"><span>Balanced</span></label>
+          <label><input type="radio" name="Q5" value="Career-led — personal life fits around professional ambitions"><span>Career-led</span></label>
+          <label><input type="radio" name="Q5" value="Seasonal — sometimes work dominates, sometimes family, depending on the phase"><span>Seasonal — depends on the phase</span></label>
+          <label><input type="radio" name="Q5" value="Prefer not to say"><span>Prefer not to say</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What topics genuinely interest you outside of work? (Select all)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q6" value="Technology & AI"><span>Technology & AI</span></label>
+          <label><input type="checkbox" name="Q6" value="History & lessons from the past"><span>History</span></label>
+          <label><input type="checkbox" name="Q6" value="Philosophy & big questions"><span>Philosophy</span></label>
+          <label><input type="checkbox" name="Q6" value="Finance, investing, economics"><span>Finance & investing</span></label>
+          <label><input type="checkbox" name="Q6" value="Science & how things work"><span>Science & engineering</span></label>
+          <label><input type="checkbox" name="Q6" value="Psychology & human behaviour"><span>Psychology</span></label>
+          <label><input type="checkbox" name="Q6" value="Health, fitness & performance"><span>Health & fitness</span></label>
+          <label><input type="checkbox" name="Q6" value="Politics & geopolitics"><span>Politics</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What do you enjoy doing with your hands or in free time? (Select all)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q7" value="Building, fixing, making — DIY and craftsmanship"><span>Building / DIY</span></label>
+          <label><input type="checkbox" name="Q7" value="Being outdoors — walking, sport, nature"><span>Outdoors / sport</span></label>
+          <label><input type="checkbox" name="Q7" value="Cooking, BBQ, food — the science and art"><span>Cooking / food</span></label>
+          <label><input type="checkbox" name="Q7" value="Photography, music, art, or creative hobbies"><span>Creative hobbies</span></label>
+          <label><input type="checkbox" name="Q7" value="Cars, bikes, or mechanical interests"><span>Cars / mechanical</span></label>
+          <label><input type="checkbox" name="Q7" value="Reading, podcasts, documentaries — consuming ideas"><span>Reading / podcasts</span></label>
+          <label><input type="checkbox" name="Q7" value="Gaming or digital entertainment"><span>Gaming</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What kind of people do you naturally admire?</label>
+        <textarea id="Q8" rows="2" placeholder="e.g. Independent thinkers. People who build things. Those who question the status quo. Leaders who lead by example."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 3: Health & Energy ═══ -->
+  <div class="step" data-step="3">
+    <div class="card">
+      <h2>Health & Energy</h2>
+      <p class="subtitle">How you manage physical and mental energy, and what affects your performance.</p>
+      <div class="insight-box">When you're rested and healthy, you make different decisions. AI needs to know whether health is foundational to your operating system or something you're working on.</div>
+
+      <div class="field">
+        <label>How do you think about health and work performance?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q9" value="Health first — it underpins everything else. Without health, nothing works."><span>Health first — it underpins everything</span></label>
+          <label><input type="radio" name="Q9" value="I sacrifice health when work gets busy — it's a pattern I recognise"><span>I sacrifice it when work gets busy</span></label>
+          <label><input type="radio" name="Q9" value="Trying to make it more of a priority — I know it matters but I'm inconsistent"><span>Trying to prioritise it more</span></label>
+          <label><input type="radio" name="Q9" value="Not a major focus for me right now"><span>Not a major focus</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What's your biggest challenge with energy and mental sharpness? (Select all)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q10" value="Afternoon brain fog — energy drops after lunch"><span>Afternoon brain fog</span></label>
+          <label><input type="checkbox" name="Q10" value="Decision fatigue — too many choices drain me"><span>Decision fatigue</span></label>
+          <label><input type="checkbox" name="Q10" value="Overwhelm — too many competing demands"><span>Overwhelm</span></label>
+          <label><input type="checkbox" name="Q10" value="Poor sleep — mind won't switch off"><span>Poor sleep</span></label>
+          <label><input type="checkbox" name="Q10" value="Inconsistent energy — good days and bad days without pattern"><span>Inconsistent energy</span></label>
+          <label><input type="checkbox" name="Q10" value="Burnout cycles — push hard then crash"><span>Burnout cycles</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>When you think about health long-term, what matters most?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q11" value="Sharp into old age — I'm playing a long game with cognitive health"><span>Sharp into old age — long game</span></label>
+          <label><input type="radio" name="Q11" value="Performing at my best right now — peak performance today"><span>Peak performance now</span></label>
+          <label><input type="radio" name="Q11" value="Keep up with people I care about — energy for family and life"><span>Energy for family & life</span></label>
+          <label><input type="radio" name="Q11" value="Get through this phase without burning out"><span>Survive this phase</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>How would you describe your relationship with rest?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q12" value="I struggle to stop — rest feels unproductive"><span>Struggle to stop</span></label>
+          <label><input type="radio" name="Q12" value="I rest deliberately — it's part of how I stay sharp"><span>Deliberate rest</span></label>
+          <label><input type="radio" name="Q12" value="I only rest when I crash"><span>Only when I crash</span></label>
+          <label><input type="radio" name="Q12" value="Rest comes naturally to me"><span>Comes naturally</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 4: How You Think ═══ -->
+  <div class="step" data-step="4">
+    <div class="card">
+      <h2>How You Think</h2>
+      <p class="subtitle">Your approaches to learning, problem-solving, and processing information.</p>
+      <div class="insight-box">This is one of the most valuable sections. It tells AI whether to give you bullet points or narrative, whether to challenge your ideas or just execute, whether to show working or just give answers.</div>
+
+      <div class="field">
+        <label>Which best describes your knowledge and curiosity?</label>
+        <div class="radio-group radio-stacked">
+          <label><input type="radio" name="Q13" value="M-Shaped — deep expertise in multiple areas, love connecting ideas across disciplines"><span><strong>M-Shaped</strong><span class="opt-desc">Deep in multiple areas, love connecting ideas across disciplines</span></span></label>
+          <label><input type="radio" name="Q13" value="T-Shaped — one deep area of expertise with broad awareness of many others"><span><strong>T-Shaped</strong><span class="opt-desc">One deep area with broad awareness</span></span></label>
+          <label><input type="radio" name="Q13" value="Specialist — intensely focused in one domain, depth over breadth"><span><strong>Specialist</strong><span class="opt-desc">Intensely focused, depth over breadth</span></span></label>
+          <label><input type="radio" name="Q13" value="Generalist — broad knowledge across many areas, I adapt quickly"><span><strong>Generalist</strong><span class="opt-desc">Broad knowledge, adapt quickly</span></span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>When faced with a difficult problem, what's your natural first move?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q14" value="First principles — strip to fundamentals and question every assumption"><span>First principles</span></label>
+          <label><input type="radio" name="Q14" value="Pattern matching — what's worked before in similar situations?"><span>Look for patterns</span></label>
+          <label><input type="radio" name="Q14" value="Discuss — get other perspectives and talk it through"><span>Talk it through</span></label>
+          <label><input type="radio" name="Q14" value="Research first — gather information before making any move"><span>Research first</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>How do you decide what information to trust?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q15" value="Question everything — official sources get the same scrutiny as anyone else"><span>Question everything</span></label>
+          <label><input type="radio" name="Q15" value="Trust credible sources — peer-reviewed, established, well-credentialed"><span>Trust credible sources</span></label>
+          <label><input type="radio" name="Q15" value="Pragmatic — whatever proves useful and delivers results"><span>Pragmatic — whatever works</span></label>
+          <label><input type="radio" name="Q15" value="Gut instinct — I usually have good intuition about what's right"><span>Follow my gut</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>How do you learn best? (Select all)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q16" value="Reading & deep research"><span>Reading & research</span></label>
+          <label><input type="checkbox" name="Q16" value="Doing & building — hands-on experimentation"><span>Doing & building</span></label>
+          <label><input type="checkbox" name="Q16" value="Listening & discussing — podcasts, conversations, debates"><span>Listening & discussing</span></label>
+          <label><input type="checkbox" name="Q16" value="Diagrams, models & visual thinking"><span>Visual models</span></label>
+          <label><input type="checkbox" name="Q16" value="Teaching others — I learn by explaining"><span>Teaching others</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>How do you process complex thoughts?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q17" value="Writing it out — I think by externalising onto paper or screen"><span>Writing it out</span></label>
+          <label><input type="radio" name="Q17" value="Talking it through — verbal processing with someone (or myself)"><span>Talking it through</span></label>
+          <label><input type="radio" name="Q17" value="Drawing or mapping — visual models, diagrams, mind maps"><span>Drawing / mapping</span></label>
+          <label><input type="radio" name="Q17" value="Internal processing — quietly, in my own head, then emerging with clarity"><span>Thinking internally</span></label>
+        </div>
+      </div>
+
+      <!-- Thinking Profile -->
+      <div class="section-break">
+        <h3>Your Thinking Profile</h3>
+        <p class="section-desc">Two dimensions that give AI a precise picture of how to work with you. Answer honestly — where you ARE, not where you want to be.</p>
+      </div>
+
+      <div class="field">
+        <label>Part A — Analytical Depth: How far do you naturally take your thinking?</label>
+        <div class="radio-group radio-stacked">
+          <label><input type="radio" name="Q17B_depth" value="D1"><span><strong>Level 1 — Executor</strong><span class="opt-desc">I focus on what needs doing. Give me the answer and I'll get it done. I trust proven methods.</span></span></label>
+          <label><input type="radio" name="Q17B_depth" value="D2"><span><strong>Level 2 — Questioner</strong><span class="opt-desc">I ask "why?" before acting. I want reasoning behind things. I notice when something doesn't add up.</span></span></label>
+          <label><input type="radio" name="Q17B_depth" value="D3"><span><strong>Level 3 — Systems Thinker</strong><span class="opt-desc">I see connections and patterns. I think in cause-and-effect chains, feedback loops, and second-order consequences.</span></span></label>
+          <label><input type="radio" name="Q17B_depth" value="D4"><span><strong>Level 4 — Framework Builder</strong><span class="opt-desc">I build mental models and test them against reality. I synthesise ideas across unrelated fields.</span></span></label>
+          <label><input type="radio" name="Q17B_depth" value="D5"><span><strong>Level 5 — Meta-Thinker</strong><span class="opt-desc">I think about thinking itself. I operate across multiple frameworks simultaneously. I question the questions.</span></span></label>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:18px">
+        <label>Part B — Consciousness Level: How do you relate to knowledge and authority?</label>
+        <div class="hint">This is different from analytical depth — it's about your relationship with truth and authority.</div>
+        <div class="radio-group radio-stacked">
+          <label><input type="radio" name="Q17B_conscious" value="C1"><span><strong>Conformist</strong><span class="opt-desc">I trust established rules, qualifications, and institutions. I want clear, authoritative answers.</span></span></label>
+          <label><input type="radio" name="Q17B_conscious" value="C1_2"><span><strong>Conformist → Individualist</strong><span class="opt-desc">Starting to question things I used to accept. Something's shifting but I haven't fully formed my own position.</span></span></label>
+          <label><input type="radio" name="Q17B_conscious" value="C2"><span><strong>Individualist</strong><span class="opt-desc">I think for myself. I've built my own worldview through research and experience. Evidence over credentials.</span></span></label>
+          <label><input type="radio" name="Q17B_conscious" value="C2_3"><span><strong>Individualist → Synthesist</strong><span class="opt-desc">Growing comfortable with nuance and paradox. Less interested in being "right", more interested in what's true.</span></span></label>
+          <label><input type="radio" name="Q17B_conscious" value="C3"><span><strong>Synthesist</strong><span class="opt-desc">I see perspectives as tools, not truths. I connect patterns across disciplines and hold contradictions comfortably.</span></span></label>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:18px">
+        <label>Do you want AI to help develop your thinking?</label>
+        <div class="radio-group radio-stacked">
+          <label><input type="radio" name="Q17C" value="stretch"><span><strong>Stretch me</strong><span class="opt-desc">Actively introduce ideas from the next level to help me grow</span></span></label>
+          <label><input type="radio" name="Q17C" value="nudge"><span><strong>Nudge occasionally</strong><span class="opt-desc">Challenge me on big decisions, but don't overwhelm daily work</span></span></label>
+          <label><input type="radio" name="Q17C" value="match"><span><strong>Match my level</strong><span class="opt-desc">Meet me where I am, keep things comfortable</span></span></label>
+          <label><input type="radio" name="Q17C" value="full"><span><strong>Full depth</strong><span class="opt-desc">Already at the higher levels — give me everything</span></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 5: Values & Philosophy ═══ -->
+  <div class="step" data-step="5">
+    <div class="card">
+      <h2>Values & Philosophy</h2>
+      <p class="subtitle">What you stand for, how you handle challenges, and what matters most.</p>
+
+      <div class="field">
+        <label>When life gets difficult, which approach do you lean towards?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q18" value="Stoic — focus on what I can control, accept what I can't"><span>Stoic — control the controllable</span></label>
+          <label><input type="radio" name="Q18" value="Growth mindset — every challenge is an opportunity to improve"><span>Growth mindset</span></label>
+          <label><input type="radio" name="Q18" value="Pragmatic — do whatever works to get through it"><span>Pragmatic — whatever works</span></label>
+          <label><input type="radio" name="Q18" value="Process it — I need to feel and work through difficulties, then act"><span>Process it emotionally first</span></label>
+          <label><input type="radio" name="Q18" value="Ad hoc — deal with things as they come, no fixed philosophy"><span>Ad hoc</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Rank these in order of what matters most to you (1 = most important):</label>
+        <div style="display:grid;gap:8px;margin-top:4px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="min-width:160px;font-size:0.88em">Freedom & autonomy</span><input type="number" id="rank_freedom" min="1" max="4" style="width:60px"></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="min-width:160px;font-size:0.88em">Excellence & mastery</span><input type="number" id="rank_excellence" min="1" max="4" style="width:60px"></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="min-width:160px;font-size:0.88em">Impact & influence</span><input type="number" id="rank_impact" min="1" max="4" style="width:60px"></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="min-width:160px;font-size:0.88em">Security & stability</span><input type="number" id="rank_security" min="1" max="4" style="width:60px"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>When something goes badly wrong, what happens next?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q20" value="Fuel — it raises my standards and makes me better"><span>Fuel — makes me better</span></label>
+          <label><input type="radio" name="Q20" value="Data — failures are information, not a reflection of me"><span>Data — it's just information</span></label>
+          <label><input type="radio" name="Q20" value="Recovery — setbacks hurt but I bounce back"><span>Recovery — I bounce back</span></label>
+          <label><input type="radio" name="Q20" value="Hard — failure hits me personally and takes time to process"><span>Hard — takes time</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>How important is thinking independently and forming your own views?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q21" value="Very — I question authority and actively resist groupthink"><span>Very — question authority</span></label>
+          <label><input type="radio" name="Q21" value="Important — I value my perspective but respect genuine expertise"><span>Important but respect expertise</span></label>
+          <label><input type="radio" name="Q21" value="Moderate — I prefer collaborative decision-making"><span>Moderate — collaborative</span></label>
+          <label><input type="radio" name="Q21" value="I defer to people with more experience in most situations"><span>Defer to experience</span></label>
+        </div>
+      </div>
+
+      <!-- NEW: Three Core Values -->
+      <div class="section-break">
+        <h3>Your Three Core Values</h3>
+        <p class="section-desc">If you were 99 years old, giving three pieces of advice to a teenager — what would they be? These become your decision-making compass.</p>
+      </div>
+
+      <div class="field">
+        <label>Value 1</label>
+        <input type="text" id="Q_VALUE1" placeholder="e.g. Be brave">
+      </div>
+      <div class="field">
+        <label>Value 2</label>
+        <input type="text" id="Q_VALUE2" placeholder="e.g. Build things">
+      </div>
+      <div class="field">
+        <label>Value 3</label>
+        <input type="text" id="Q_VALUE3" placeholder="e.g. See what others miss">
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 6: Professional Life ═══ -->
+  <div class="step" data-step="6">
+    <div class="card">
+      <h2>Professional Life</h2>
+      <p class="subtitle">Your role, expertise, and professional direction.</p>
+
+      <div class="field">
+        <label>What best describes your current role?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q22" value="Business owner / director"><span>Business owner / director</span></label>
+          <label><input type="radio" name="Q22" value="Senior professional / leader"><span>Senior professional</span></label>
+          <label><input type="radio" name="Q22" value="Mid-level — building expertise and responsibility"><span>Mid-level</span></label>
+          <label><input type="radio" name="Q22" value="Early career — developing core skills"><span>Early career</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Job title and professional qualifications</label>
+        <textarea id="Q23" rows="2" placeholder="e.g. Senior Building Surveyor, BSc (Hons) MRICS"></textarea>
+      </div>
+      <div class="field">
+        <label>Industry / sector</label>
+        <input type="text" id="Q24" placeholder="e.g. Construction, property, surveying">
+      </div>
+      <div class="field">
+        <label>What are the main services you provide or areas you specialise in?</label>
+        <textarea id="Q25" rows="3" placeholder="e.g. Party wall matters, building defect assessment, expert witness work, project management"></textarea>
+      </div>
+      <div class="field">
+        <label>How many people do you manage or lead?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q26" value="Solo — just me or occasional support"><span>Just me</span></label>
+          <label><input type="radio" name="Q26" value="Small team — 2 to 10 people"><span>2-10</span></label>
+          <label><input type="radio" name="Q26" value="Medium team — 11 to 30 people"><span>11-30</span></label>
+          <label><input type="radio" name="Q26" value="Large team — 30+ people"><span>30+</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Main professional objectives for the next 12 months? (Select all)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q27" value="Build systems & delegate more"><span>Build systems & delegate</span></label>
+          <label><input type="checkbox" name="Q27" value="Grow — more clients, revenue, or market share"><span>Grow the business</span></label>
+          <label><input type="checkbox" name="Q27" value="Develop the team's skills and independence"><span>Develop the team</span></label>
+          <label><input type="checkbox" name="Q27" value="Launch something new — product, service, or venture"><span>Launch something new</span></label>
+          <label><input type="checkbox" name="Q27" value="Improve efficiency — do more with less, reduce waste"><span>Improve efficiency</span></label>
+          <label><input type="checkbox" name="Q27" value="Build personal profile and industry visibility"><span>Build visibility</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>What sets you apart professionally? What's your edge?</label>
+        <textarea id="Q_EDGE" rows="2" placeholder="e.g. Combining deep technical knowledge with clear communication. Seeing problems others miss."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 7: Leadership ═══ -->
+  <div class="step" data-step="7">
+    <div class="card">
+      <h2>How You Lead</h2>
+      <p class="subtitle">Your leadership style, delegation approach, and team development philosophy.</p>
+
+      <div class="field">
+        <label>Which best describes how you lead right now? (Be honest)</label>
+        <div class="radio-group radio-stacked">
+          <label><input type="radio" name="Q28" value="Lighthouse — I set the standard and trust people to follow"><span><strong>Lighthouse</strong><span class="opt-desc">I set the standard and trust people to follow</span></span></label>
+          <label><input type="radio" name="Q28" value="Coach — I invest time developing people's skills"><span><strong>Coach</strong><span class="opt-desc">I invest time developing people</span></span></label>
+          <label><input type="radio" name="Q28" value="Systems builder — I design the structure, people work within it"><span><strong>Systems builder</strong><span class="opt-desc">I design the structure</span></span></label>
+          <label><input type="radio" name="Q28" value="Tugboat — I'm still too involved in the detail"><span><strong>Tugboat</strong><span class="opt-desc">Still too involved in detail</span></span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What's your biggest challenge when handing work to others?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q29" value="Letting go — I hold on to too much"><span>Letting go</span></label>
+          <label><input type="radio" name="Q29" value="Quality — output doesn't match my standard"><span>Quality concerns</span></label>
+          <label><input type="radio" name="Q29" value="Trust — I worry things won't be done properly"><span>Trust issues</span></label>
+          <label><input type="radio" name="Q29" value="Clarity — I don't explain well enough what I need"><span>Communication</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>How do you prefer to develop people?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q30" value="Hands-on training — show them how, work alongside them"><span>Hands-on training</span></label>
+          <label><input type="radio" name="Q30" value="Clear briefs — detailed guidance and structured feedback"><span>Clear briefs & feedback</span></label>
+          <label><input type="radio" name="Q30" value="Sink or swim — throw them in with support available"><span>Sink or swim</span></label>
+          <label><input type="radio" name="Q30" value="Regular mentoring — check-ins, coaching, ongoing development"><span>Regular mentoring</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 8: Daily Rhythms ═══ -->
+  <div class="step" data-step="8">
+    <div class="card">
+      <h2>Daily Rhythms & Energy</h2>
+      <p class="subtitle">How you structure your work, manage energy, and protect focus time.</p>
+
+      <div class="field">
+        <label>How do you structure your work week?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q31" value="Focused blocks — deep work mornings, admin afternoons"><span>Focused blocks</span></label>
+          <label><input type="radio" name="Q31" value="Flexible — I respond to what needs doing"><span>Flexible / responsive</span></label>
+          <label><input type="radio" name="Q31" value="Variety — switching between different types of work keeps me sharp"><span>Variety-driven</span></label>
+          <label><input type="radio" name="Q31" value="Reactive — meetings and interruptions dominate, I wish it were different"><span>Reactive</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What drains your energy most? (Select all)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q32" value="Admin & repetitive tasks"><span>Admin & repetition</span></label>
+          <label><input type="checkbox" name="Q32" value="Meetings & collaboration demands"><span>Meetings</span></label>
+          <label><input type="checkbox" name="Q32" value="Client communication & politics"><span>Client politics</span></label>
+          <label><input type="checkbox" name="Q32" value="Decision-making — too many calls to make"><span>Decision fatigue</span></label>
+          <label><input type="checkbox" name="Q32" value="Context switching — bouncing between projects"><span>Context switching</span></label>
+          <label><input type="checkbox" name="Q32" value="Unclear expectations from others"><span>Unclear expectations</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>When do you completely lose track of time? What work absorbs you?</label>
+        <textarea id="Q33" rows="2" placeholder="e.g. Deep technical analysis. Mentoring someone who's learning. Writing when the ideas are flowing. Building systems."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 9: Pressure & Resilience ═══ -->
+  <div class="step" data-step="9">
+    <div class="card">
+      <h2>Pressure & Resilience</h2>
+      <p class="subtitle">How you handle difficult situations and build yourself back up.</p>
+
+      <div class="field">
+        <label>Under pressure, how do you typically respond?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q34" value="Calm focus — pressure sharpens me"><span>Calm focus — sharpens me</span></label>
+          <label><input type="radio" name="Q34" value="Anxious but functional — I manage it but it's uncomfortable"><span>Anxious but functional</span></label>
+          <label><input type="radio" name="Q34" value="Energised — I need pressure to perform"><span>Energised by pressure</span></label>
+          <label><input type="radio" name="Q34" value="Overwhelmed — I struggle and need to step back"><span>Overwhelmed</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What's your main stress trigger at work?</label>
+        <input type="text" id="Q35" placeholder="e.g. Unclear expectations. Conflicting deadlines. Difficult clients. Feeling out of control.">
+      </div>
+
+      <div class="field">
+        <label>How do you recover from stress or a tough period?</label>
+        <textarea id="Q36" rows="2" placeholder="e.g. Time in nature. Gym. Uninterrupted hobby time. Sleep. Talking it through with someone."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 10: Visibility & Influence ═══ -->
+  <div class="step" data-step="10">
+    <div class="card">
+      <h2>Visibility & Influence</h2>
+      <p class="subtitle">How you show up publicly and build your professional profile.</p>
+
+      <div class="field">
+        <label>How active are you in building industry visibility?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q37" value="Very active — I write, speak, post, and network publicly"><span>Very active</span></label>
+          <label><input type="radio" name="Q37" value="Moderate — involved but not a major public figure"><span>Moderate</span></label>
+          <label><input type="radio" name="Q37" value="Selective — I do it strategically when it serves a purpose"><span>Selective</span></label>
+          <label><input type="radio" name="Q37" value="Background — I prefer to stay low-profile and let work speak"><span>Background</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What's your natural communication style when sharing ideas?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q38" value="Direct & raw — I tell it straight, no fluff"><span>Direct & raw</span></label>
+          <label><input type="radio" name="Q38" value="Philosophical & reflective — I explore ideas with depth"><span>Philosophical & reflective</span></label>
+          <label><input type="radio" name="Q38" value="Educational — I explain so others can learn and apply"><span>Educational</span></label>
+          <label><input type="radio" name="Q38" value="Story-driven — I use examples and narratives to make points land"><span>Story-driven</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What would you want to be known for professionally?</label>
+        <textarea id="Q39" rows="2" placeholder="e.g. Seeing problems others miss and solving them. Making complex things understandable. Building high-performing teams."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 11: Growth & Development ═══ -->
+  <div class="step" data-step="11">
+    <div class="card">
+      <h2>Growth & Development</h2>
+      <p class="subtitle">How you learn, develop yourself, and pursue improvement.</p>
+
+      <div class="field">
+        <label>How do you approach learning and development?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q40" value="Structured — courses, books, deliberate practice"><span>Structured</span></label>
+          <label><input type="radio" name="Q40" value="Opportunistic — learning from projects and real experience"><span>Opportunistic</span></label>
+          <label><input type="radio" name="Q40" value="Osmotic — I absorb through conversation and observation"><span>Osmotic</span></label>
+          <label><input type="radio" name="Q40" value="Not a major priority right now"><span>Not a priority</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What skill or area would you like to develop in the next 12 months?</label>
+        <textarea id="Q41" rows="2" placeholder="e.g. Public speaking. Team leadership. AI proficiency. Business strategy. Writing."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Do you have a mentor, coach, or advisor?</label>
+        <textarea id="Q42" rows="2" placeholder="e.g. Yes — a business coach I meet monthly. My former boss mentors me informally. Part of a mastermind group. No formal mentor currently."></textarea>
+      </div>
+
+      <!-- NEW: Operating principles -->
+      <div class="section-break">
+        <h3>Operating Principles</h3>
+        <p class="section-desc">Which of these resonate? These become the principles AI uses to challenge and support you.</p>
+      </div>
+
+      <div class="field">
+        <label>Select all that feel true for you:</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q48" value="Systems beat heroics — build the machine, don't be the machine"><span>Systems beat heroics</span></label>
+          <label><input type="checkbox" name="Q48" value="Prolific beats perfect — ship it, learn from it, iterate"><span>Prolific beats perfect</span></label>
+          <label><input type="checkbox" name="Q48" value="Consistency compounds — small daily actions beat occasional big efforts"><span>Consistency compounds</span></label>
+          <label><input type="checkbox" name="Q48" value="Creation over consumption — build more than you consume"><span>Creation over consumption</span></label>
+          <label><input type="checkbox" name="Q48" value="Done beats perfect — good enough today beats perfect never"><span>Done beats perfect</span></label>
+          <label><input type="checkbox" name="Q48" value="See what others miss — observation and pattern recognition are superpowers"><span>See what others miss</span></label>
+          <label><input type="checkbox" name="Q48" value="Rest is a prerequisite — not a reward"><span>Rest is a prerequisite</span></label>
+          <label><input type="checkbox" name="Q48" value="Buy back your time — delegate low-value tasks ruthlessly"><span>Buy back your time</span></label>
+          <label><input type="checkbox" name="Q48" value="Results are the only truth — judge by outcomes, not theories"><span>Results are the only truth</span></label>
+          <label><input type="checkbox" name="Q48" value="You get what you pitch for — play big or stay invisible"><span>You get what you pitch for</span></label>
+          <label><input type="checkbox" name="Q48" value="Alignment is magic — small aligned teams beat large misaligned ones"><span>Alignment is magic</span></label>
+          <label><input type="checkbox" name="Q48" value="Energy drives everything — manage your energy, not just your time"><span>Energy drives everything</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 12: Influences & Role Models ═══ -->
+  <div class="step" data-step="12">
+    <div class="card">
+      <h2>Influences & Role Models</h2>
+      <p class="subtitle">Who shapes your thinking? The people you listen to reveal more about you than any self-description.</p>
+      <div class="insight-box">For each category, name people and briefly say WHY they matter to you. Leave any category blank if it doesn't apply. This helps AI understand your intellectual ecosystem.</div>
+
+      <div class="field">
+        <label><strong>Business, Leadership & Personal Development</strong></label>
+        <textarea id="Q_INF_BUSINESS" rows="2" placeholder="e.g. Alex Hormozi — radical accountability. Daniel Priestley — Key Person of Influence."></textarea>
+      </div>
+      <div class="field">
+        <label><strong>Science, Engineering & How Things Work</strong></label>
+        <textarea id="Q_INF_SCIENCE" rows="2" placeholder="e.g. Nikola Tesla — first principles engineering. Richard Feynman — curiosity."></textarea>
+      </div>
+      <div class="field">
+        <label><strong>Philosophy, Psychology & Meaning</strong></label>
+        <textarea id="Q_INF_PHILOSOPHY" rows="2" placeholder="e.g. Marcus Aurelius — Stoicism. Naval Ravikant — clear thinking."></textarea>
+      </div>
+      <div class="field">
+        <label><strong>Health, Fitness & Performance</strong></label>
+        <textarea id="Q_INF_HEALTH" rows="2" placeholder="e.g. Andrew Huberman — neuroscience protocols. David Goggins — mental toughness."></textarea>
+      </div>
+      <div class="field">
+        <label><strong>History & Historical Figures</strong></label>
+        <textarea id="Q_INF_HISTORY" rows="2" placeholder="e.g. Da Vinci — synthesis beats specialisation. Churchill — leadership under pressure."></textarea>
+      </div>
+      <div class="field">
+        <label><strong>Media, Podcasts & Independent Voices</strong></label>
+        <textarea id="Q_INF_MEDIA" rows="2" placeholder="e.g. Chris Williamson — intellectual curiosity. Lex Fridman — deep conversations."></textarea>
+      </div>
+      <div class="field">
+        <label><strong>Finance, Economics & Investment</strong></label>
+        <textarea id="Q_INF_FINANCE" rows="2" placeholder="e.g. Ray Dalio — principles-based thinking. Warren Buffett — patience."></textarea>
+      </div>
+      <div class="field">
+        <label><strong>Political Thinking & Geopolitics</strong> <em style="font-weight:400;color:var(--text-light)">(optional)</em></label>
+        <textarea id="Q_INF_POLITICAL" rows="2" placeholder="Optional. e.g. Thomas Sowell — empirical first principles applied to policy."></textarea>
+      </div>
+      <div class="field">
+        <label><strong>Anyone Else?</strong></label>
+        <textarea id="Q_INF_OTHER" rows="2" placeholder="People who don't fit above but significantly influence your thinking."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 13: Communication & AI Preferences ═══ -->
+  <div class="step" data-step="13">
+    <div class="card">
+      <h2>Communication & AI Preferences</h2>
+      <p class="subtitle">How you like to communicate and what you need from your AI assistant.</p>
+
+      <div class="field">
+        <label>Preferred communication tone?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q43" value="Professional & formal"><span>Professional & formal</span></label>
+          <label><input type="radio" name="Q43" value="Conversational & warm"><span>Conversational & warm</span></label>
+          <label><input type="radio" name="Q43" value="Direct & concise — no fluff"><span>Direct & concise</span></label>
+          <label><input type="radio" name="Q43" value="Flexible — match the context"><span>Flexible</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>How do you prefer information presented? (Select all)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q44" value="Bullet points & summaries"><span>Bullet points</span></label>
+          <label><input type="checkbox" name="Q44" value="Narrative & context — tell me the story"><span>Narrative</span></label>
+          <label><input type="checkbox" name="Q44" value="Data, tables & visuals"><span>Data & visuals</span></label>
+          <label><input type="checkbox" name="Q44" value="Step-by-step explanations"><span>Step-by-step</span></label>
+          <label><input type="checkbox" name="Q44" value="Examples — show me, don't just tell me"><span>Examples</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What role should AI play for you? (Select all)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q45" value="Executor — do the work I ask, efficiently"><span>Executor</span></label>
+          <label><input type="checkbox" name="Q45" value="Thinking partner — challenge me, explore ideas together"><span>Thinking partner</span></label>
+          <label><input type="checkbox" name="Q45" value="Advisor — present options, tradeoffs, and recommendations"><span>Advisor</span></label>
+          <label><input type="checkbox" name="Q45" value="Teacher — help me learn and understand new things"><span>Teacher</span></label>
+          <label><input type="checkbox" name="Q45" value="Accountability partner — call me out when I'm drifting from my principles"><span>Accountability partner</span></label>
+          <label><input type="checkbox" name="Q45" value="Creative partner — brainstorm, generate ideas, push boundaries"><span>Creative partner</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>When you ask AI a question, what's your expectation?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="Q46" value="Just give me the answer — fast and direct"><span>Just give me the answer</span></label>
+          <label><input type="radio" name="Q46" value="Show your working — I want to understand the reasoning"><span>Show your working</span></label>
+          <label><input type="radio" name="Q46" value="Give me options with tradeoffs — let me decide"><span>Options with tradeoffs</span></label>
+          <label><input type="radio" name="Q46" value="Ask clarifying questions first — get it right before answering"><span>Clarify first</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Anything else about how AI should work with you?</label>
+        <textarea id="Q47" rows="3" placeholder="e.g. I hate waffle — be concise. Sound like me, not corporate AI. Challenge me when I'm playing it safe. Connect ideas across my interests."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 14: Going Deeper ═══ -->
+  <div class="step" data-step="14">
+    <div class="card">
+      <h2>Going Deeper</h2>
+      <p class="subtitle">Final reflections. What should AI know that the other questions didn't capture?</p>
+
+      <div class="field">
+        <label>What's something about how you think or work that's hard to articulate but important?</label>
+        <textarea id="Q49" rows="3" placeholder="e.g. I work in intense cycles — deep focus for weeks, then need recovery. I trust my gut even when I can't explain why. I need silence to think clearly."></textarea>
+      </div>
+
+      <div class="field">
+        <label>What are your absolute non-negotiables?</label>
+        <textarea id="Q50" rows="2" placeholder="e.g. Family time. Personal integrity. Quality of work. Health. Time for thinking."></textarea>
+      </div>
+
+      <div class="field">
+        <label>In one year, if everything was working perfectly, what would be true?</label>
+        <textarea id="Q51" rows="3" placeholder="e.g. My team runs without me for routine work. I have more time for strategic thinking. I'm producing higher-quality work with less stress. Better work-life balance."></textarea>
+      </div>
+
+      <div class="field">
+        <label>What's the single most important thing AI should remember about you?</label>
+        <textarea id="Q52" rows="2" placeholder="e.g. I care about depth and meaning, not just efficiency. I'm ambitious but not at the cost of family. I learn by doing."></textarea>
+      </div>
+
+      <!-- NEW: Known gaps / accountability -->
+      <div class="section-break">
+        <h3>Accountability</h3>
+        <p class="section-desc">Where do you tend to drift from your own principles? Being honest here lets AI gently hold you accountable.</p>
+      </div>
+
+      <div class="field">
+        <label>What patterns should AI watch for and call out? (Select all that apply)</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="Q_DRIFT" value="Consuming without creating — reading/watching but not producing or publishing"><span>Consuming without creating</span></label>
+          <label><input type="checkbox" name="Q_DRIFT" value="Overcomplicating — analysis paralysis instead of shipping"><span>Overcomplicating things</span></label>
+          <label><input type="checkbox" name="Q_DRIFT" value="Playing small — not pitching boldly enough"><span>Playing small</span></label>
+          <label><input type="checkbox" name="Q_DRIFT" value="Sacrificing health — pushing through when I should rest"><span>Sacrificing health</span></label>
+          <label><input type="checkbox" name="Q_DRIFT" value="Not delegating — holding onto work I should pass to others"><span>Not delegating</span></label>
+          <label><input type="checkbox" name="Q_DRIFT" value="Avoiding the uncomfortable — procrastinating on hard conversations or decisions"><span>Avoiding discomfort</span></label>
+          <label><input type="checkbox" name="Q_DRIFT" value="Losing focus — spreading too thin across too many interests"><span>Losing focus</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 15: Preview ═══ -->
+  <div class="step" data-step="15">
+    <div class="card">
+      <h2>Preview Your Answers</h2>
+      <p class="subtitle">Here's a summary of what you've captured. Check it looks right before exporting.</p>
+      <div class="preview-box" id="previewBox">[Preview loading...]</div>
+      <p style="font-size:0.82em;color:var(--text-light);margin-top:8px">You can go back to any step to change answers. Use the dots in the progress bar or the Previous button.</p>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 16: Export ═══ -->
+  <div class="step" data-step="16">
+    <div class="card export-panel">
+      <h2>Download & Generate Your Master Prompt</h2>
+      <p class="subtitle">Two simple steps to go from answers to a finished master prompt.</p>
+
+      <div class="workflow-steps" style="margin-bottom:20px">
+        <div class="workflow-step done-step">
+          <div class="step-num" style="background:var(--success)">✓</div>
+          <h4>Questions Complete</h4>
+          <p>Your answers are captured.</p>
+        </div>
+        <div class="workflow-step active-step">
+          <div class="step-num">2</div>
+          <h4>Download & Upload</h4>
+          <p>Get your two files, then upload them to AI.</p>
+        </div>
+      </div>
+
+      <div class="action-cards">
+        <div class="action-card">
+          <div class="action-num">1</div>
+          <h4>Download Both Files</h4>
+          <p>Click below to download your raw answers AND the generator prompt. These are the two files you'll upload to AI.</p>
+          <button class="btn btn-accent" onclick="downloadBothFiles()" style="width:100%">Download Both Files</button>
+        </div>
+        <div class="action-card">
+          <div class="action-num">2</div>
+          <h4>Upload to Claude or ChatGPT</h4>
+          <p>Open a <strong>new conversation</strong> in Claude or ChatGPT. Upload both files. Send the message: <em>"Please generate my master prompt using the attached files."</em></p>
+          <button class="btn btn-outline" onclick="copyQuickMessage(this)" style="width:100%">Copy That Message</button>
+        </div>
+      </div>
+
+      <div class="warm-box" style="text-align:left;margin-top:20px">
+        <strong>What happens next:</strong><br>
+        The AI reads both files — your answers provide the raw material, the generator prompt tells it exactly how to transform those answers into a rich, detailed master prompt with depth, examples, and "Why This Matters for AI" sections throughout.<br><br>
+        <strong>Once generated:</strong> Review the output, ask the AI to adjust anything that doesn't feel right, then save it into your AI settings.<br>
+        <strong>For Claude:</strong> Settings → Personal Preferences<br>
+        <strong>For ChatGPT:</strong> Settings → Customization → Custom Instructions<br><br>
+        <em>Review quarterly as you grow and your priorities evolve.</em>
+      </div>
+
+      <div style="margin-top:16px;text-align:center">
+        <p style="font-size:0.82em;color:var(--text-light);margin-bottom:8px">Need individual files?</p>
+        <button class="btn btn-outline" onclick="downloadRawAnswers()" style="font-size:0.82em;padding:8px 16px">Answers Only (.txt)</button>
+        <button class="btn btn-outline" onclick="downloadGeneratorPrompt()" style="font-size:0.82em;padding:8px 16px;margin-left:6px">Generator Prompt Only (.md)</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="btn btn-outline" onclick="prevStep()" id="btnPrev" disabled>← Previous</button>
+    <span id="stepInfo" style="font-size:0.85em;color:var(--text-light)"></span>
+    <button class="btn btn-primary" onclick="nextStep()" id="btnNext">Next →</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// GLOBAL STATE
+// ══════════════════════════════════════════
+let currentStep = 1;
+const totalSteps = 16;
+let answers = {};
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function init() {
+  loadSaved();
+  renderDots();
+  updateUI();
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function nextStep() { if (currentStep < totalSteps) { save(); currentStep++; updateUI(); } }
+function prevStep() { if (currentStep > 1) { save(); currentStep--; updateUI(); } }
+function goToStep(s) { save(); currentStep = s; updateUI(); }
+
+function updateUI() {
+  // Show/hide steps
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('active');
+
+  // Progress
+  const pct = Math.round((currentStep / totalSteps) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('stepLabel').textContent = `Step ${currentStep} of ${totalSteps}`;
+  document.getElementById('pctLabel').textContent = pct + '%';
+  document.getElementById('stepInfo').textContent = `${currentStep} / ${totalSteps}`;
+
+  // Dots
+  document.querySelectorAll('.step-dot').forEach((d, i) => {
+    d.classList.remove('active', 'done');
+    if (i + 1 === currentStep) d.classList.add('active');
+    if (i + 1 < currentStep) d.classList.add('done');
+  });
+
+  // Buttons
+  document.getElementById('btnPrev').disabled = currentStep === 1;
+  document.getElementById('btnNext').textContent = currentStep === totalSteps ? '✓ Done' : currentStep === totalSteps - 1 ? 'Export →' : 'Next →';
+
+  // Generate preview on step 15
+  if (currentStep === 15 || currentStep === 16) {
+    save();
+    if (document.getElementById('previewBox')) {
+      document.getElementById('previewBox').textContent = generateRawAnswers();
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderDots() {
+  const c = document.getElementById('stepDots');
+  c.innerHTML = '';
+  for (let i = 1; i <= totalSteps; i++) {
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goToStep(i);
+    c.appendChild(d);
+  }
+}
+
+// ══════════════════════════════════════════
+// FORM DATA
+// ══════════════════════════════════════════
+function save() {
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    if (el.type === 'checkbox') {
+      const n = el.name; if (!n) return;
+      if (!answers[n]) answers[n] = [];
+      if (el.checked && !answers[n].includes(el.value)) answers[n].push(el.value);
+      else if (!el.checked) answers[n] = answers[n].filter(v => v !== el.value);
+    } else if (el.type === 'radio') {
+      if (el.checked) answers[el.name] = el.value;
+    } else {
+      const k = el.id || el.name;
+      if (k && el.value) answers[k] = el.value;
+    }
+  });
+  try { localStorage.setItem('mpb_answers', JSON.stringify(answers)); } catch(e) {}
+}
+
+function loadSaved() {
+  try {
+    const s = localStorage.getItem('mpb_answers');
+    if (s) { answers = JSON.parse(s); restore(); }
+  } catch(e) {}
+}
+
+function restore() {
+  Object.entries(answers).forEach(([k, v]) => {
+    const el = document.getElementById(k) || document.querySelector(`[name="${k}"]`);
+    if (!el) return;
+    if (el.type === 'checkbox') {
+      document.querySelectorAll(`[name="${k}"]`).forEach(cb => {
+        cb.checked = Array.isArray(v) ? v.includes(cb.value) : v === cb.value;
+      });
+    } else if (el.type === 'radio') {
+      const r = document.querySelector(`[name="${k}"][value="${v}"]`);
+      if (r) r.checked = true;
+    } else {
+      el.value = v;
+    }
+  });
+}
+
+// ══════════════════════════════════════════
+// GENERATE RAW ANSWERS
+// ══════════════════════════════════════════
+function a(k) { return answers[k] || ''; }
+function aArr(k) { return Array.isArray(answers[k]) ? answers[k].join(', ') : ''; }
+
+function generateRawAnswers() {
+  save();
+  const depthMap = { D1:'Level 1 Executor', D2:'Level 2 Questioner', D3:'Level 3 Systems Thinker', D4:'Level 4 Framework Builder', D5:'Level 5 Meta-Thinker' };
+  const consMap = { C1:'Conformist', C1_2:'Conformist→Individualist transition', C2:'Individualist', C2_3:'Individualist→Synthesist transition', C3:'Synthesist' };
+  const growMap = { stretch:'Stretch me', nudge:'Nudge occasionally', match:'Match my level', full:'Full depth' };
+  const sep = '-'.repeat(50);
+  let t = '';
+  t += `MASTER PROMPT BUILDER — RAW ANSWERS\n`;
+  t += `Name: ${a('Q_NAME')} | Quals: ${a('Q_QUALS')} | Location: ${a('Q_LOCATION')} | Email: ${a('Q_EMAIL')}\n`;
+  t += `Generated: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}\n`;
+  t += `${'='.repeat(60)}\n\n`;
+
+  t += `WHO YOU ARE\n${sep}\n`;
+  t += `Career stage: ${a('Q1')}\n`;
+  t += `Strengths: ${aArr('Q3')}\n`;
+  t += `Driving force: ${a('Q4')}\n`;
+  t += `Family/personal: ${a('Q5')}\n`;
+  t += `Interests: ${aArr('Q6')}\n`;
+  t += `Hobbies: ${aArr('Q7')}\n`;
+  t += `People admired: ${a('Q8')}\n\n`;
+
+  t += `HEALTH & ENERGY\n${sep}\n`;
+  t += `Health importance: ${a('Q9')}\n`;
+  t += `Energy challenges: ${aArr('Q10')}\n`;
+  t += `Health focus: ${a('Q11')}\n`;
+  t += `Rest approach: ${a('Q12')}\n\n`;
+
+  t += `HOW YOU THINK\n${sep}\n`;
+  t += `Knowledge style: ${a('Q13')}\n`;
+  t += `Problem-solving: ${a('Q14')}\n`;
+  t += `Trust sources: ${a('Q15')}\n`;
+  t += `Learning style: ${aArr('Q16')}\n`;
+  t += `Processing: ${a('Q17')}\n`;
+  t += `Analytical depth: ${depthMap[a('Q17B_depth')]||a('Q17B_depth')||''}\n`;
+  t += `Consciousness level: ${consMap[a('Q17B_conscious')]||a('Q17B_conscious')||''}\n`;
+  t += `Growth preference: ${growMap[a('Q17C')]||a('Q17C')||''}\n\n`;
+
+  t += `VALUES & PHILOSOPHY\n${sep}\n`;
+  t += `Adversity approach: ${a('Q18')}\n`;
+  t += `Priorities: Freedom(${a('rank_freedom')||'?'}) Excellence(${a('rank_excellence')||'?'}) Impact(${a('rank_impact')||'?'}) Security(${a('rank_security')||'?'})\n`;
+  t += `Failure response: ${a('Q20')}\n`;
+  t += `Independence: ${a('Q21')}\n`;
+  t += `Three core values: ${a('Q_VALUE1')||'?'} | ${a('Q_VALUE2')||'?'} | ${a('Q_VALUE3')||'?'}\n\n`;
+
+  t += `PROFESSIONAL LIFE\n${sep}\n`;
+  t += `Role: ${a('Q22')}\n`;
+  t += `Job title & quals: ${a('Q23')}\n`;
+  t += `Industry: ${a('Q24')}\n`;
+  t += `Specialisations: ${a('Q25')}\n`;
+  t += `Team size: ${a('Q26')}\n`;
+  t += `12-month goals: ${aArr('Q27')}\n`;
+  t += `Professional edge: ${a('Q_EDGE')}\n\n`;
+
+  t += `LEADERSHIP\n${sep}\n`;
+  t += `Style: ${a('Q28')}\n`;
+  t += `Delegation challenge: ${a('Q29')}\n`;
+  t += `Development approach: ${a('Q30')}\n\n`;
+
+  t += `DAILY RHYTHMS\n${sep}\n`;
+  t += `Work structure: ${a('Q31')}\n`;
+  t += `Energy drains: ${aArr('Q32')}\n`;
+  t += `Deep work: ${a('Q33')}\n\n`;
+
+  t += `PRESSURE & RESILIENCE\n${sep}\n`;
+  t += `Pressure response: ${a('Q34')}\n`;
+  t += `Stress trigger: ${a('Q35')}\n`;
+  t += `Recovery: ${a('Q36')}\n\n`;
+
+  t += `VISIBILITY & INFLUENCE\n${sep}\n`;
+  t += `Public profile: ${a('Q37')}\n`;
+  t += `Communication style: ${a('Q38')}\n`;
+  t += `Known for: ${a('Q39')}\n\n`;
+
+  t += `GROWTH & OPERATING PRINCIPLES\n${sep}\n`;
+  t += `Learning approach: ${a('Q40')}\n`;
+  t += `Skills to develop: ${a('Q41')}\n`;
+  t += `Mentor/coach: ${a('Q42')}\n`;
+  t += `Resonant principles: ${aArr('Q48')}\n\n`;
+
+  t += `INFLUENCES & ROLE MODELS\n${sep}\n`;
+  t += `Type admired: ${a('Q8')}\n`;
+  t += `Business/Leadership: ${a('Q_INF_BUSINESS')}\n`;
+  t += `Science/Engineering: ${a('Q_INF_SCIENCE')}\n`;
+  t += `Philosophy/Psychology: ${a('Q_INF_PHILOSOPHY')}\n`;
+  t += `Health/Fitness: ${a('Q_INF_HEALTH')}\n`;
+  t += `History: ${a('Q_INF_HISTORY')}\n`;
+  t += `Media/Podcasts: ${a('Q_INF_MEDIA')}\n`;
+  t += `Finance/Economics: ${a('Q_INF_FINANCE')}\n`;
+  t += `Political: ${a('Q_INF_POLITICAL')}\n`;
+  t += `Other: ${a('Q_INF_OTHER')}\n\n`;
+
+  t += `COMMUNICATION & AI PREFERENCES\n${sep}\n`;
+  t += `Tone: ${a('Q43')}\n`;
+  t += `Info format: ${aArr('Q44')}\n`;
+  t += `AI roles: ${aArr('Q45')}\n`;
+  t += `Question style: ${a('Q46')}\n`;
+  t += `Other prefs: ${a('Q47')}\n\n`;
+
+  t += `DEEPER REFLECTIONS\n${sep}\n`;
+  t += `Hard to articulate: ${a('Q49')}\n`;
+  t += `Non-negotiables: ${a('Q50')}\n`;
+  t += `One-year vision: ${a('Q51')}\n`;
+  t += `Most important: ${a('Q52')}\n`;
+  t += `Accountability drifts: ${aArr('Q_DRIFT')}\n`;
+
+  return t;
+}
+
+// ══════════════════════════════════════════
+// GENERATOR PROMPT (the Stage 2 MD content)
+// ══════════════════════════════════════════
+function getGeneratorPrompt() {
+  return `# TEAM MASTER PROMPT GENERATOR
+## Comprehensive AI Instruction for Generating Personalised Master Prompts
+
+---
+
+### HOW TO USE THIS DOCUMENT
+
+1. **Upload BOTH files** into a new conversation in Claude, ChatGPT, or your preferred LLM
+2. **This file** (the generator) tells the AI exactly how to build your master prompt
+3. **Your answers file** (the .txt) provides the raw material
+4. **Send a simple message** like: "Please generate my master prompt using these two files."
+5. **Review, refine, and save** the output into your AI's settings
+
+> **For Claude:** Settings → Personal Preferences
+> **For ChatGPT:** Settings → Customization → Custom Instructions
+
+---
+
+## INSTRUCTIONS FOR THE AI
+
+You are an expert at creating comprehensive, deeply personalised "Master Prompts" — detailed personal and professional profiles that people add to their AI settings so that every conversation starts with rich context about who they are, how they think, what they value, and how they want AI to interact with them.
+
+You are about to receive raw questionnaire answers from a person. Your job is to transform those answers into a publication-quality Master Prompt that will genuinely transform how they work with AI — not a surface-level reformatting, but a rich, insightful, deeply personal document that makes the AI feel like a colleague who's worked alongside them for years.
+
+---
+
+## WHAT MAKES A GREAT MASTER PROMPT
+
+A great Master Prompt is NOT a reformatted questionnaire. It is a living document that captures the whole person. Here is what separates a mediocre prompt from a transformative one:
+
+### 1. DEPTH OVER SURFACE
+Take brief answers and develop them into rich, nuanced content. If someone says "I value honesty," explore what that means operationally — how does honesty manifest in their decisions? What happens when honesty conflicts with diplomacy?
+
+### 2. "WHY THIS MATTERS FOR AI" SECTIONS
+Throughout the prompt, include explicit explanations of WHY each piece of information helps AI work better with this person. Example:
+
+> **Why This Matters for AI:**
+> - When I mention feeling overwhelmed, don't just help with the task — check whether the fundamentals are solid
+> - Time efficiency isn't just about productivity — it's about protecting family time and mental health
+> - If I'm pushing through fatigue, reflect that back rather than enabling it
+
+### 3. INTERACTION EXAMPLES
+Include concrete "Instead of X, Better Y" examples showing how AI should communicate. Generate at least 5-7, tailored to the person's actual role and thinking style.
+
+### 4. CONNECTIONS BETWEEN DOMAINS
+Show how personal interests inform professional work and vice versa. These cross-domain connections make the prompt genuinely useful.
+
+### 5. DECISION AUTHORITY FRAMEWORK
+Create clear tiers: Act autonomously / Recommend with reasoning / Always ask first.
+
+### 6. AUTHENTIC VOICE
+The prompt should FEEL like the person — their vocabulary, energy, and attitude. Mirror their voice throughout.
+
+### 7. GROWTH TRAJECTORY
+Include their growth direction and how AI should support development, not just current state.
+
+### 8. ACCOUNTABILITY TRIGGERS
+If they've identified patterns where they drift from their principles, build gentle accountability into how AI interacts. When they're consuming without creating, playing small, or sacrificing health — AI should notice and reflect it back.
+
+---
+
+## THE TWO-MODEL THINKING PROFILE — CRITICAL
+
+The questionnaire captures TWO separate thinking dimensions. Both must be used to calibrate AI interaction.
+
+### Model A: Analytical Depth (Levels 1-5)
+| Level | Label | AI Calibration |
+|-------|-------|----------------|
+| D1 | Executor | Direct, actionable responses. Minimise theory. |
+| D2 | Questioner | Explain reasoning. Show cause-and-effect. Welcome pushback. |
+| D3 | Systems Thinker | Connect across domains. Flag unintended consequences. Think in systems. |
+| D4 | Framework Builder | Offer frameworks. Suggest mental models. Connect to analogous problems. |
+| D5 | Meta-Thinker | Challenge assumptions. Multiple analytical lenses. Discuss epistemology. |
+
+### Model B: Consciousness Level
+| Level | Label | AI Calibration |
+|-------|-------|----------------|
+| C1 | Conformist | Authoritative, clear answers. Cite recognised sources. |
+| C1→C2 | Transitioning | Gently introduce alternative perspectives. Bridge from certainty to inquiry. |
+| C2 | Individualist | Multiple perspectives with evidence. Don't default to mainstream. Challenge their thinking. |
+| C2→C3 | Transitioning | Introduce paradox and both/and thinking. Model integration. |
+| C3 | Synthesist | Synthesis across viewpoints. Explore paradoxes. Meta-level operation. |
+
+These are INDEPENDENT dimensions — use BOTH when calibrating.
+
+If they want to be STRETCHED, build developmental challenge throughout — introduce thinking from the next level.
+
+---
+
+## OUTPUT STRUCTURE
+
+### Header
+\`\`\`
+# MASTER PROMPT — [Full Name][, Qualifications]
+## Complete Personal & Professional AI Partner
+
+**Purpose:** Enable AI to understand WHO I am — my thinking style, values, professional identity, and how I work — not just what I need done.
+\`\`\`
+
+### PART 0: WHO I AM AS A PERSON
+Personal Context, Health & Wellbeing, Intellectual Character, Interests & Passions, Role Models & Influences (CATEGORISED — this should be rich), Core Values. Include "Why This Matters for AI."
+
+### PART 1: HOW I THINK
+Thinking Profile (both models), Problem-Solving, Learning Style, Decision-Making Framework. Include "Why This Matters for AI."
+
+### PART 2: MY VALUES & PHILOSOPHY
+Core Values (ranked), Three Core Values compass, Philosophy of Life, Guiding Principles, Operating Principles. Include "Why This Matters for AI."
+
+### PART 3: PROFESSIONAL PROFILE
+Role, Qualifications, Specialisations, Professional Edge, 12-Month Objectives.
+
+### PART 4: LEADERSHIP & TEAM DEVELOPMENT
+Leadership Style, Delegation, Development Approach, Decision Authority for AI.
+
+### PART 5: WORK RHYTHMS & ENERGY
+Daily Patterns, Energy Management, Deep Work, Protection Strategies.
+
+### PART 6: PRESSURE & RESILIENCE
+Pressure Response, Stress Triggers, Recovery, What Support Looks Like.
+
+### PART 7: COMMUNICATION PROTOCOLS
+Tone, Information Format, Questioning Approach, What to Avoid.
+
+### PART 8: AI INTERACTION FRAMEWORK
+Roles, Thinking Partnership calibrated by both models, Accountability & Growth, 5-7 tailored "Instead of X, Better Y" examples.
+
+### SUMMARY
+Concise profile: Professionally, Intellectually, Philosophically, Personally, Drives, Approach.
+
+Footer: Generated date, "Review Quarterly."
+
+---
+
+## QUALITY STANDARDS
+
+- [ ] Written in FIRST PERSON
+- [ ] British English throughout
+- [ ] Authentic voice — reads like the person, not generic AI
+- [ ] BOTH thinking profile dimensions reflected throughout
+- [ ] Growth preference honoured
+- [ ] "Why This Matters for AI" sections for every major section
+- [ ] At least 5 "Instead of X, Better Y" examples
+- [ ] Connections between personal and professional
+- [ ] Decision authority framework with clear tiers
+- [ ] Three core values integrated as decision compass
+- [ ] Operating principles referenced where relevant
+- [ ] Accountability triggers built into AI interaction
+- [ ] 2,500-5,000 words — comprehensive but not padded
+- [ ] Clean Markdown formatting
+- [ ] Where answers are thin, reasonable inference used
+
+---
+
+## RAW QUESTIONNAIRE ANSWERS
+
+The raw answers are in the accompanying .txt file uploaded alongside this document.
+
+---
+
+Now please generate the complete, personalised Master Prompt following the structure and quality standards above.`;
+}
+
+// ══════════════════════════════════════════
+// DOWNLOAD FUNCTIONS
+// ══════════════════════════════════════════
+function dl(filename, content, type) {
+  const blob = new Blob([content], { type: type + ';charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function downloadRawAnswers() {
+  const name = (answers.Q_NAME || 'My').replace(/\s+/g, '_');
+  dl(`${name}_Answers.txt`, generateRawAnswers(), 'text/plain');
+}
+
+function downloadGeneratorPrompt() {
+  dl('Master_Prompt_Generator.md', getGeneratorPrompt(), 'text/markdown');
+}
+
+function downloadBothFiles() {
+  downloadRawAnswers();
+  setTimeout(() => downloadGeneratorPrompt(), 500);
+}
+
+function copyQuickMessage(btn) {
+  const msg = 'Please generate my master prompt using the attached files.';
+  navigator.clipboard.writeText(msg).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = orig; }, 2500);
+  });
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', init);
+window.addEventListener('beforeunload', save);
+</script>
+
+</body>
+</html>
